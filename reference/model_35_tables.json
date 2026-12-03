@@ -1,0 +1,2332 @@
+{
+  "title": "Логическая модель БД информационной системы управления наставничеством и ИПР",
+  "version": "Согласованная проектная версия 1.1",
+  "modules": {
+    "common": {
+      "name": "01 · Пользователи и организация",
+      "short": "Общие данные",
+      "color": "#2363A5",
+      "light": "#E9F2FD",
+      "description": "Единые учетные записи, сотрудники, подразделения и полномочия."
+    },
+    "skills": {
+      "name": "02 · Компетенции и оценка",
+      "short": "Компетенции",
+      "color": "#16837C",
+      "light": "#E8F7F3",
+      "description": "Нормативные уровни компетенций и датированные результаты оценки."
+    },
+    "idp": {
+      "name": "03 · Индивидуальные планы развития",
+      "short": "Индивидуальные планы",
+      "color": "#8252A8",
+      "light": "#F4EDFB",
+      "description": "Цели, мероприятия, решения и утверждённые снимки редакций ИПР."
+    },
+    "mentor": {
+      "name": "04 · Программы наставничества",
+      "short": "Наставничество",
+      "color": "#B56824",
+      "light": "#FFF3E6",
+      "description": "Программы, наставники, пары, встречи, задания и проверки."
+    },
+    "survey": {
+      "name": "05 · Диагностика и анкетирование",
+      "short": "Диагностика",
+      "color": "#B04470",
+      "light": "#FCECF3",
+      "description": "Шаблоны анкет, вопросы, ответы и сравнение этапов диагностики."
+    },
+    "system": {
+      "name": "06 · Коммуникации и служебные данные",
+      "short": "Служебные данные",
+      "color": "#4B6480",
+      "light": "#EDF2F8",
+      "description": "Переписка, классификация, уведомления и аудит."
+    }
+  },
+  "tables": {
+    "users": {
+      "name": "users",
+      "module": "common",
+      "description": "Пользователи и аутентификация; пароль хранится в виде хеша.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "email",
+          "type": "varchar(254)",
+          "pk": false,
+          "unique": true,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "password",
+          "type": "varchar(128)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "UNIQUE (email)"
+      ],
+      "indexes": []
+    },
+    "employees": {
+      "name": "employees",
+      "module": "common",
+      "description": "Карточка сотрудника, должность, подразделение и руководитель.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": true,
+          "nullable": false,
+          "fk": "users.id",
+          "note": ""
+        },
+        {
+          "name": "full_name",
+          "type": "varchar(200)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "department_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "departments.id",
+          "note": ""
+        },
+        {
+          "name": "position_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "positions.id",
+          "note": ""
+        },
+        {
+          "name": "manager_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "employees.id",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "UNIQUE (user_id)",
+        "CHECK (manager_id IS NULL OR manager_id <> id)"
+      ],
+      "indexes": [
+        "(department_id, position_id)",
+        "(manager_id)"
+      ]
+    },
+    "departments": {
+      "name": "departments",
+      "module": "common",
+      "description": "Древовидная организационная структура.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "name",
+          "type": "varchar(200)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "parent_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "departments.id",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "CHECK (parent_id IS NULL OR parent_id <> id)"
+      ],
+      "indexes": []
+    },
+    "positions": {
+      "name": "positions",
+      "module": "common",
+      "description": "Справочник должностей.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "name",
+          "type": "varchar(150)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [],
+      "indexes": []
+    },
+    "roles": {
+      "name": "roles",
+      "module": "common",
+      "description": "Роли пользователей; на Django можно сопоставить с auth.Group.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "code",
+          "type": "varchar(40)",
+          "pk": false,
+          "unique": true,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "name",
+          "type": "varchar(120)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "UNIQUE (code)"
+      ],
+      "indexes": []
+    },
+    "user_roles": {
+      "name": "user_roles",
+      "module": "common",
+      "description": "Связь пользователей и ролей многие-ко-многим.",
+      "fields": [
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "users.id",
+          "note": ""
+        },
+        {
+          "name": "role_id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "roles.id",
+          "note": ""
+        },
+        {
+          "name": "assigned_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "PRIMARY KEY (user_id, role_id)"
+      ],
+      "indexes": []
+    },
+    "competencies": {
+      "name": "competencies",
+      "module": "skills",
+      "description": "Справочник оцениваемых профессиональных компетенций.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "code",
+          "type": "varchar(40)",
+          "pk": false,
+          "unique": true,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "name",
+          "type": "varchar(200)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "type",
+          "type": "varchar(40)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "UNIQUE (code)"
+      ],
+      "indexes": []
+    },
+    "position_competencies": {
+      "name": "position_competencies",
+      "module": "skills",
+      "description": "Ожидаемый уровень компетенции для конкретной должности.",
+      "fields": [
+        {
+          "name": "position_id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "positions.id",
+          "note": ""
+        },
+        {
+          "name": "competency_id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "competencies.id",
+          "note": ""
+        },
+        {
+          "name": "required_level",
+          "type": "smallint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "PRIMARY KEY (position_id, competency_id)",
+        "CHECK (required_level BETWEEN 1 AND 5)"
+      ],
+      "indexes": [
+        "(competency_id)"
+      ]
+    },
+    "assessment_sessions": {
+      "name": "assessment_sessions",
+      "module": "skills",
+      "description": "Сессия оценки компетенций с датой, участником и методом.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "employee_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "employees.id",
+          "note": ""
+        },
+        {
+          "name": "evaluator_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "employees.id",
+          "note": ""
+        },
+        {
+          "name": "assessment_type",
+          "type": "varchar(24)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "phase",
+          "type": "varchar(20)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "assessed_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "phase IN ('baseline','followup')"
+      ],
+      "indexes": [
+        "(employee_id, assessed_at DESC)"
+      ]
+    },
+    "assessment_scores": {
+      "name": "assessment_scores",
+      "module": "skills",
+      "description": "Оценка конкретной компетенции в сессии.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "assessment_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "assessment_sessions.id",
+          "note": ""
+        },
+        {
+          "name": "competency_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "competencies.id",
+          "note": ""
+        },
+        {
+          "name": "level",
+          "type": "smallint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "comment",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "UNIQUE (assessment_id, competency_id)",
+        "CHECK (level BETWEEN 1 AND 5)"
+      ],
+      "indexes": [
+        "(competency_id)"
+      ]
+    },
+    "development_plans": {
+      "name": "development_plans",
+      "module": "idp",
+      "description": "План сотрудника на период и текущий этап согласования.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "employee_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "employees.id",
+          "note": ""
+        },
+        {
+          "name": "period_start",
+          "type": "date",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "period_end",
+          "type": "date",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "status",
+          "type": "varchar(24)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "CHECK (period_end >= period_start)",
+        "CHECK (status IN ('draft','pending_approval','revision','active','completed'))"
+      ],
+      "indexes": [
+        "(employee_id, period_start DESC)"
+      ]
+    },
+    "development_goals": {
+      "name": "development_goals",
+      "module": "idp",
+      "description": "Профессиональные цели плана и измеримые критерии достижения.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "plan_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "development_plans.id",
+          "note": ""
+        },
+        {
+          "name": "competency_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "competencies.id",
+          "note": ""
+        },
+        {
+          "name": "title",
+          "type": "varchar(240)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "success_criteria",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "target_level",
+          "type": "smallint",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "deadline",
+          "type": "date",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "status",
+          "type": "varchar(24)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "CHECK (target_level BETWEEN 1 AND 5) OR target_level IS NULL",
+        "CHECK (status IN ('planned','active','achieved','not_achieved','cancelled'))"
+      ],
+      "indexes": [
+        "(plan_id, status)"
+      ]
+    },
+    "development_activities": {
+      "name": "development_activities",
+      "module": "idp",
+      "description": "Мероприятия по достижению профессиональной цели.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "goal_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "development_goals.id",
+          "note": ""
+        },
+        {
+          "name": "title",
+          "type": "varchar(240)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "activity_type",
+          "type": "varchar(40)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "due_at",
+          "type": "date",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "status",
+          "type": "varchar(24)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "result_summary",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "CHECK (status IN ('planned','in_progress','completed','cancelled'))"
+      ],
+      "indexes": [
+        "(goal_id, status, due_at)"
+      ]
+    },
+    "development_plan_versions": {
+      "name": "development_plan_versions",
+      "module": "idp",
+      "description": "Неизменяемые снимки утверждённых редакций плана (JSONB).",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "plan_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "development_plans.id",
+          "note": ""
+        },
+        {
+          "name": "version_no",
+          "type": "integer",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "snapshot",
+          "type": "jsonb",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "approved_by",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "employees.id",
+          "note": ""
+        },
+        {
+          "name": "approved_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "UNIQUE (plan_id, version_no)",
+        "CHECK (version_no > 0)",
+        "BUSINESS: Неизменяемость утверждённого snapshot обеспечивается permissions/API либо запретом UPDATE на уровне БД"
+      ],
+      "indexes": []
+    },
+    "plan_decisions": {
+      "name": "plan_decisions",
+      "module": "idp",
+      "description": "Решения руководителя об утверждении или возврате плана.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "plan_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "development_plans.id",
+          "note": ""
+        },
+        {
+          "name": "reviewer_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "employees.id",
+          "note": ""
+        },
+        {
+          "name": "decision",
+          "type": "varchar(24)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "comment",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "CHECK (decision IN ('approve','return'))",
+        "CHECK (decision <> 'return' OR (comment IS NOT NULL AND length(trim(comment)) > 0))",
+        "BUSINESS: reviewer_id является руководителем соответствующего сотрудника в рамках установленного права доступа"
+      ],
+      "indexes": [
+        "(plan_id, created_at DESC)"
+      ]
+    },
+    "goal_evaluations": {
+      "name": "goal_evaluations",
+      "module": "idp",
+      "description": "Отдельная оценка достижения цели (не равна выполнению заданий).",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "goal_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "development_goals.id",
+          "note": ""
+        },
+        {
+          "name": "evaluator_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "employees.id",
+          "note": ""
+        },
+        {
+          "name": "result",
+          "type": "varchar(24)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "comment",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "assessed_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "CHECK (result IN ('achieved','partial','not_achieved'))"
+      ],
+      "indexes": [
+        "(goal_id, assessed_at DESC)"
+      ]
+    },
+    "mentoring_programs": {
+      "name": "mentoring_programs",
+      "module": "mentor",
+      "description": "Программа наставничества и период её проведения.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "title",
+          "type": "varchar(240)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "program_type",
+          "type": "varchar(40)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "start_date",
+          "type": "date",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "end_date",
+          "type": "date",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "status",
+          "type": "varchar(24)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "CHECK (status IN ('draft','active','completed','cancelled'))",
+        "CHECK (end_date IS NULL OR end_date >= start_date)"
+      ],
+      "indexes": []
+    },
+    "program_stages": {
+      "name": "program_stages",
+      "module": "mentor",
+      "description": "Этапы программы и их порядок.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "program_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "mentoring_programs.id",
+          "note": ""
+        },
+        {
+          "name": "stage_order",
+          "type": "integer",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "title",
+          "type": "varchar(200)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "is_required",
+          "type": "boolean",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "UNIQUE (program_id, stage_order)",
+        "CHECK (stage_order > 0)"
+      ],
+      "indexes": []
+    },
+    "mentor_profiles": {
+      "name": "mentor_profiles",
+      "module": "mentor",
+      "description": "Параметры доступности, специализации и максимальной нагрузки.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "employee_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": true,
+          "nullable": false,
+          "fk": "employees.id",
+          "note": ""
+        },
+        {
+          "name": "specialization",
+          "type": "varchar(200)",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "capacity",
+          "type": "smallint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "is_available",
+          "type": "boolean",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "UNIQUE (employee_id)",
+        "CHECK (capacity >= 0)",
+        "Лимит активных пар проверяется транзакционно"
+      ],
+      "indexes": []
+    },
+    "mentor_competencies": {
+      "name": "mentor_competencies",
+      "module": "mentor",
+      "description": "Компетенции, заявленные в профиле наставника.",
+      "fields": [
+        {
+          "name": "mentor_profile_id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "mentor_profiles.id",
+          "note": ""
+        },
+        {
+          "name": "competency_id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "competencies.id",
+          "note": ""
+        },
+        {
+          "name": "proficiency_level",
+          "type": "smallint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "PRIMARY KEY (mentor_profile_id, competency_id)",
+        "CHECK (proficiency_level BETWEEN 1 AND 5)"
+      ],
+      "indexes": []
+    },
+    "program_participants": {
+      "name": "program_participants",
+      "module": "mentor",
+      "description": "Регистрация участников программы и сведений об их согласии.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "program_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "mentoring_programs.id",
+          "note": ""
+        },
+        {
+          "name": "employee_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "employees.id",
+          "note": ""
+        },
+        {
+          "name": "role",
+          "type": "varchar(16)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "status",
+          "type": "varchar(24)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "request_text",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "consent_recorded_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "consent_reference",
+          "type": "varchar(255)",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "UNIQUE (program_id, employee_id, role)",
+        "CHECK (role IN ('mentor','mentee'))",
+        "CHECK (status IN ('active','finished','withdrawn'))"
+      ],
+      "indexes": [
+        "(employee_id, status)"
+      ]
+    },
+    "mentoring_pairs": {
+      "name": "mentoring_pairs",
+      "module": "mentor",
+      "description": "Назначение пары: ручной выбор, отслеживание активности и истории.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "program_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "mentoring_programs.id",
+          "note": ""
+        },
+        {
+          "name": "mentor_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "employees.id",
+          "note": ""
+        },
+        {
+          "name": "mentee_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "employees.id",
+          "note": ""
+        },
+        {
+          "name": "assigned_by",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "employees.id",
+          "note": ""
+        },
+        {
+          "name": "status",
+          "type": "varchar(24)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "started_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "ended_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "end_reason",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "CHECK (mentor_id <> mentee_id)",
+        "UNIQUE (program_id, mentee_id) WHERE status = active",
+        "Проверка нагрузки через SELECT FOR UPDATE",
+        "CHECK (status IN ('active','completed'))",
+        "CHECK (ended_at IS NULL OR ended_at >= started_at)",
+        "CHECK (status <> 'completed' OR ended_at IS NOT NULL)",
+        "BUSINESS: Создание активной пары только при доступности наставника и свободной ёмкости; select_for_update() для mentor_profiles",
+        "BUSINESS: mentor_id и mentee_id должны быть участниками одной program_id"
+      ],
+      "indexes": [
+        "(mentor_id) WHERE status = 'active'",
+        "UNIQUE (program_id, mentee_id) WHERE status = 'active'"
+      ]
+    },
+    "pair_stages": {
+      "name": "pair_stages",
+      "module": "mentor",
+      "description": "Текущее состояние этапа для конкретной наставнической пары.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "pair_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "mentoring_pairs.id",
+          "note": ""
+        },
+        {
+          "name": "stage_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "program_stages.id",
+          "note": ""
+        },
+        {
+          "name": "status",
+          "type": "varchar(24)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "UNIQUE (pair_id, stage_id)",
+        "Этап должен принадлежать той же программе, что и пара",
+        "CHECK (status IN ('pending','in_progress','completed'))",
+        "BUSINESS: program_stages.program_id совпадает с mentoring_pairs.program_id"
+      ],
+      "indexes": [
+        "(stage_id)"
+      ]
+    },
+    "mentoring_sessions": {
+      "name": "mentoring_sessions",
+      "module": "mentor",
+      "description": "Плановая и фактическая дата встречи, результаты.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "pair_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "mentoring_pairs.id",
+          "note": ""
+        },
+        {
+          "name": "planned_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "actual_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "status",
+          "type": "varchar(24)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "outcome_summary",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "CHECK (status IN ('scheduled','held','cancelled'))"
+      ],
+      "indexes": [
+        "(pair_id, planned_at)"
+      ]
+    },
+    "mentoring_tasks": {
+      "name": "mentoring_tasks",
+      "module": "mentor",
+      "description": "Задание наставника с необязательной привязкой к ИПР.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "pair_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "mentoring_pairs.id",
+          "note": ""
+        },
+        {
+          "name": "title",
+          "type": "varchar(240)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "acceptance_criteria",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "due_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "status",
+          "type": "varchar(24)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "goal_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "development_goals.id",
+          "note": ""
+        },
+        {
+          "name": "activity_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "development_activities.id",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "Привязанный ИПР принадлежит наставляемому",
+        "CHECK (status IN ('assigned','review','revision','completed','cancelled'))",
+        "CHECK (goal_id IS NULL OR activity_id IS NULL)",
+        "Задание и связанный ИПР должны принадлежать одному сотруднику (Django) ",
+        "BUSINESS: goal_id/activity_id (если заданы) относятся к ИПР mentee_id пары"
+      ],
+      "indexes": [
+        "(pair_id, status, due_at)",
+        "(activity_id) WHERE activity_id IS NOT NULL",
+        "(goal_id) WHERE goal_id IS NOT NULL"
+      ]
+    },
+    "task_submissions": {
+      "name": "task_submissions",
+      "module": "mentor",
+      "description": "Отдельные попытки сдачи одного задания.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "task_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "mentoring_tasks.id",
+          "note": ""
+        },
+        {
+          "name": "attempt_no",
+          "type": "integer",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "submitted_by",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "employees.id",
+          "note": ""
+        },
+        {
+          "name": "result_text",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "submitted_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "UNIQUE (task_id, attempt_no)",
+        "CHECK (attempt_no > 0)",
+        "BUSINESS: submitted_by совпадает с mentee_id соответствующей mentoring_pairs",
+        "BUSINESS: Повторная попытка допустима только при статусе revision"
+      ],
+      "indexes": [
+        "(task_id, submitted_at DESC)",
+        "(submitted_by)"
+      ]
+    },
+    "task_reviews": {
+      "name": "task_reviews",
+      "module": "mentor",
+      "description": "Результат проверки конкретной попытки наставником.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "submission_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": true,
+          "nullable": false,
+          "fk": "task_submissions.id",
+          "note": ""
+        },
+        {
+          "name": "reviewer_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "employees.id",
+          "note": ""
+        },
+        {
+          "name": "accepted",
+          "type": "boolean",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "comment",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "reviewed_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "UNIQUE (submission_id)",
+        "Проверяющий является наставником активной/сохранённой пары",
+        "BUSINESS: reviewer_id совпадает с mentor_id, привязанным к заданию; история после завершения пары не удаляется",
+        "BUSINESS: Завершение задачи происходит только после принятой проверки"
+      ],
+      "indexes": [
+        "(reviewer_id, reviewed_at DESC)"
+      ]
+    },
+    "survey_templates": {
+      "name": "survey_templates",
+      "module": "survey",
+      "description": "Опросники для предварительной и повторной диагностики.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "title",
+          "type": "varchar(240)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "target_role",
+          "type": "varchar(40)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "purpose",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "is_active",
+          "type": "boolean",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [],
+      "indexes": []
+    },
+    "survey_questions": {
+      "name": "survey_questions",
+      "module": "survey",
+      "description": "Формулировки вопросов и формат возможных ответов.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "template_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "survey_templates.id",
+          "note": ""
+        },
+        {
+          "name": "position",
+          "type": "integer",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "question_text",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "answer_type",
+          "type": "varchar(24)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": "scale/numeric/text; тип ответа проверяется сервером"
+        },
+        {
+          "name": "scale_min",
+          "type": "smallint",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "scale_max",
+          "type": "smallint",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "UNIQUE (template_id, position)",
+        "CHECK (answer_type IN ('scale','numeric','text'))",
+        "CHECK (position > 0)",
+        "CHECK (answer_type <> 'scale' OR (scale_min IS NOT NULL AND scale_max IS NOT NULL AND scale_min < scale_max))"
+      ],
+      "indexes": []
+    },
+    "survey_responses": {
+      "name": "survey_responses",
+      "module": "survey",
+      "description": "Заполненная анкета с привязкой к участнику, программе и этапу.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "template_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "survey_templates.id",
+          "note": ""
+        },
+        {
+          "name": "respondent_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "employees.id",
+          "note": ""
+        },
+        {
+          "name": "program_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "mentoring_programs.id",
+          "note": ""
+        },
+        {
+          "name": "pair_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "mentoring_pairs.id",
+          "note": ""
+        },
+        {
+          "name": "phase",
+          "type": "varchar(20)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "submitted_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "phase IN ('baseline','followup')",
+        "BUSINESS: pair_id относится к program_id; респондент имеет право отвечать в этой программе",
+        "BUSINESS: Сопоставимость baseline/followup зависит от версии шаблона и методики"
+      ],
+      "indexes": [
+        "(respondent_id, phase, submitted_at DESC)",
+        "(program_id, submitted_at DESC) WHERE program_id IS NOT NULL"
+      ]
+    },
+    "survey_answers": {
+      "name": "survey_answers",
+      "module": "survey",
+      "description": "Значения ответов в анкете: число либо текст.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "response_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "survey_responses.id",
+          "note": ""
+        },
+        {
+          "name": "question_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "survey_questions.id",
+          "note": ""
+        },
+        {
+          "name": "numeric_answer",
+          "type": "numeric(8,2)",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "text_answer",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "UNIQUE (response_id, question_id)",
+        "Вопрос должен относиться к шаблону ответа",
+        "CHECK ((numeric_answer IS NOT NULL) <> (text_answer IS NOT NULL))",
+        "BUSINESS: question_id относится к тому же template_id, что survey_responses",
+        "BUSINESS: Числовой ответ находится в диапазоне scale_min/scale_max соответствующего вопроса"
+      ],
+      "indexes": [
+        "(question_id)"
+      ]
+    },
+    "mentoring_messages": {
+      "name": "mentoring_messages",
+      "module": "system",
+      "description": "Сообщения пары с ограниченным доступом по ролям.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "pair_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "mentoring_pairs.id",
+          "note": ""
+        },
+        {
+          "name": "author_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "employees.id",
+          "note": ""
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "BUSINESS: author_id является участником pair_id; чтение ограничено участниками, по отдельным правилам HR"
+      ],
+      "indexes": [
+        "(pair_id, created_at DESC)"
+      ]
+    },
+    "message_classifications": {
+      "name": "message_classifications",
+      "module": "system",
+      "description": "Прогноз типа сообщения и версия модели анализа переписки.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "message_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "mentoring_messages.id",
+          "note": ""
+        },
+        {
+          "name": "experiment_id",
+          "type": "varchar(64)",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "model_version",
+          "type": "varchar(100)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "label",
+          "type": "smallint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "confidence",
+          "type": "numeric(5,4)",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "processed_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [
+        "CHECK (label BETWEEN 0 AND 3)",
+        "CHECK (confidence BETWEEN 0 AND 1) OR confidence IS NULL"
+      ],
+      "indexes": [
+        "(message_id, processed_at DESC)"
+      ]
+    },
+    "notifications": {
+      "name": "notifications",
+      "module": "system",
+      "description": "Уведомления в приложении с полиморфной ссылкой на объект.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "recipient_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "users.id",
+          "note": ""
+        },
+        {
+          "name": "event_type",
+          "type": "varchar(80)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "object_type",
+          "type": "varchar(80)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "object_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "read_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [],
+      "indexes": [
+        "(recipient_id, created_at DESC) WHERE read_at IS NULL"
+      ]
+    },
+    "audit_events": {
+      "name": "audit_events",
+      "module": "system",
+      "description": "Минимальный аудит изменений; не хранить секреты и полный текст переписки.",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "pk": true,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "actor_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": true,
+          "fk": "users.id",
+          "note": ""
+        },
+        {
+          "name": "entity_type",
+          "type": "varchar(80)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "entity_id",
+          "type": "bigint",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "action",
+          "type": "varchar(80)",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "changes",
+          "type": "jsonb",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz",
+          "pk": false,
+          "unique": false,
+          "nullable": false,
+          "fk": "",
+          "note": ""
+        }
+      ],
+      "constraints": [],
+      "indexes": [
+        "(entity_type, entity_id, created_at DESC)"
+      ]
+    }
+  }
+}
